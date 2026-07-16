@@ -1,0 +1,1160 @@
+<style>
+  :root{
+    --ink:#1c2024;
+    --paper:#f7f6f3;
+    --panel:#ffffff;
+    --line:#e2dfd8;
+    --accent:#7a5c8a;
+    --accent-bg:#f1eaf4;
+    --op:#3d5a6c;
+    --op-bg:#eaf0f2;
+    --utm:#2f6b4f;
+    --utm-bg:#e9f2ec;
+    --mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  .app{
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    max-width:740px;
+    margin:0 auto;
+    padding:28px 24px 60px;
+  }
+  .header{margin-bottom:18px;}
+  .header h1{
+    font-size:19px;
+    font-weight:680;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .header p{
+    font-size:13px;
+    color:#7d7669;
+    margin:0;
+    line-height:1.5;
+  }
+
+  .tabs{
+    display:flex;
+    gap:6px;
+    margin-bottom:18px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:0;
+  }
+  .tab{
+    font-family:var(--sans);
+    font-size:13px;
+    font-weight:600;
+    padding:9px 14px;
+    border:none;
+    background:transparent;
+    color:#8a8477;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    margin-bottom:-1px;
+  }
+  .tab.active{
+    color:var(--ink);
+    border-bottom-color:var(--accent);
+  }
+  .tab.active[data-mode="op"]{border-bottom-color:var(--op);}
+  .tab.active[data-mode="utm"]{border-bottom-color:var(--utm);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:18px;
+  }
+
+  .field-label{
+    font-size:11px;
+    font-weight:650;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:#8a8477;
+    margin-bottom:6px;
+    display:block;
+  }
+  .field-hint{
+    font-size:11px;
+    color:#a39d8e;
+    margin-top:4px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .grid .span2{grid-column:1 / -1;}
+  .grid3{
+    display:grid;
+    grid-template-columns:1fr 1fr 2fr;
+    gap:14px;
+  }
+
+  select, input[type=text]{
+    width:100%;
+    font-family:var(--sans);
+    font-size:13.5px;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    color:var(--ink);
+  }
+  select:focus, input:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  .op-mode select:focus, .op-mode input:focus{
+    border-color:var(--op);
+  }
+
+  .field{margin-bottom:0;}
+
+  .preview-box{
+    margin-top:20px;
+    padding:16px;
+    background:var(--accent-bg);
+    border:1px solid var(--accent);
+    border-radius:8px;
+  }
+  .preview-box.op{
+    background:var(--op-bg);
+    border-color:var(--op);
+  }
+  .preview-label{
+    font-size:10.5px;
+    font-weight:650;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--accent);
+    margin-bottom:6px;
+  }
+  .preview-box.op .preview-label{color:var(--op);}
+  .preview-name{
+    font-family:var(--mono);
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+    word-break:break-word;
+    line-height:1.4;
+  }
+  .preview-invalid{
+    color:#a13f22;
+    font-size:12px;
+    font-family:var(--sans);
+    margin-top:6px;
+  }
+
+  .btn-row{
+    display:flex;
+    gap:8px;
+    margin-top:14px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .btn{
+    font-family:var(--sans);
+    font-size:12.5px;
+    font-weight:600;
+    padding:9px 14px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .btn:hover{background:#efece5;}
+  .btn.primary{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .btn.primary:hover{background:#000;}
+  .msg{
+    font-family:var(--mono);
+    font-size:11px;
+    color:#5c7a5e;
+  }
+
+  .history-card h2{
+    font-size:12px;
+    font-weight:650;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:#8a8477;
+    margin:0 0 12px;
+  }
+  .history-empty{
+    font-family:var(--mono);
+    font-size:12px;
+    color:#a39d8e;
+  }
+  .history-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .history-item:last-child{border-bottom:none;}
+  .history-name{
+    font-family:var(--mono);
+    font-size:13px;
+    word-break:break-word;
+  }
+  .history-badge{
+    font-family:var(--sans);
+    font-size:9.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    padding:2px 6px;
+    border-radius:4px;
+    margin-right:8px;
+    background:var(--accent-bg);
+    color:var(--accent);
+  }
+  .history-badge.op{background:var(--op-bg);color:var(--op);}
+  .history-actions{display:flex;gap:4px;flex-shrink:0;}
+  .icon-btn{
+    width:26px;height:26px;
+    border:none;
+    background:transparent;
+    border-radius:5px;
+    cursor:pointer;
+    color:#9a9486;
+    font-size:13px;
+  }
+  .icon-btn:hover{background:#efece5;color:var(--ink);}
+
+  .ref-card details{margin-bottom:10px;}
+  .ref-card summary{
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    padding:6px 0;
+    color:var(--ink);
+  }
+  .ref-card summary:hover{color:var(--accent);}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+    margin-top:8px;
+  }
+  table th{
+    text-align:left;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    color:#8a8477;
+    padding:6px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  table td{
+    padding:7px 8px;
+    border-bottom:1px solid #eeece6;
+    vertical-align:top;
+  }
+  table td.mono{font-family:var(--mono);font-size:12px;}
+
+  .footer-note{
+    font-size:11.5px;
+    color:#a39d8e;
+    text-align:center;
+    margin-top:24px;
+    line-height:1.6;
+  }
+
+  .utm-table-wrap{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+  }
+  table.utm-table{
+    width:100%;
+    min-width:1000px;
+    border-collapse:collapse;
+    font-size:12.5px;
+    margin-top:0;
+  }
+  table.utm-table th{
+    text-align:left;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    color:#8a8477;
+    padding:8px 8px;
+    border-bottom:1px solid var(--line);
+    background:#faf9f6;
+    position:sticky;
+    top:0;
+    white-space:nowrap;
+  }
+  table.utm-table td{
+    padding:5px 6px;
+    border-bottom:1px solid #eeece6;
+    vertical-align:middle;
+  }
+  table.utm-table input{
+    width:100%;
+    min-width:110px;
+    font-family:var(--sans);
+    font-size:12px;
+    padding:6px 7px;
+    border:1px solid transparent;
+    border-radius:5px;
+    background:transparent;
+  }
+  table.utm-table input:focus{
+    outline:none;
+    border-color:var(--utm);
+    background:#fff;
+  }
+  table.utm-table td.link-cell{
+    min-width:120px;
+    max-width:220px;
+  }
+  table.utm-table td.link-cell input{min-width:120px;}
+  table.utm-table td.output-cell{
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:#2f6b4f;
+    word-break:break-all;
+    max-width:260px;
+    min-width:220px;
+    line-height:1.5;
+  }
+  table.utm-table td.row-actions{
+    white-space:nowrap;
+    width:1%;
+  }
+  .utm-toolbar{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  @media (max-width:480px){
+    .grid, .grid3{grid-template-columns:1fr;}
+    .app{padding:20px 14px 40px;}
+    .tabs{flex-wrap:wrap;}
+  }
+
+  /* ---- Governed UTM builder additions ---- */
+  .draft-badge{
+    display:inline-block;
+    font-size:9.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:2px 7px;
+    border-radius:4px;
+    background:#f4e3d3;
+    color:#8a5a1f;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+  .channel-note{
+    font-size:11.5px;
+    color:#4d5f57;
+    background:var(--utm-bg);
+    border:1px solid var(--utm);
+    border-radius:8px;
+    padding:10px 12px;
+    margin-bottom:16px;
+    line-height:1.5;
+  }
+  .channel-note strong{color:var(--utm);}
+  .fixed-field{
+    padding:9px 10px;
+    border:1px dashed var(--line);
+    border-radius:7px;
+    background:#faf9f6;
+    font-family:var(--mono);
+    font-size:13px;
+    color:#2f6b4f;
+  }
+  .seg-toggle{
+    display:flex;
+    gap:6px;
+  }
+  .seg-btn{
+    flex:1;
+    font-family:var(--sans);
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    color:#8a8477;
+  }
+  .seg-btn.active{
+    border-color:var(--utm);
+    color:var(--utm);
+    background:var(--utm-bg);
+  }
+  .checkbox-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:12.5px;
+    color:var(--ink);
+    margin-top:2px;
+  }
+  .checkbox-row input{width:auto;}
+  .field-suffix{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:#8a8477;
+    padding:9px 0;
+    white-space:nowrap;
+  }
+  .suffix-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .suffix-row .field{flex:1;}
+  .channel-select-wrap{margin-bottom:16px;}
+  .subgrid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:14px;
+  }
+  .subgrid .span2{grid-column:1 / -1;}
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1>Marketing Ops Naming Generator</h1>
+    <p>Build compliant names for campaigns and operational programs — pick a tab below.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="campaign" onclick="switchTab('campaign')">Campaign</button>
+    <button class="tab" data-mode="utm" onclick="switchTab('utm')">UTM Builder</button>
+  </div>
+
+  <!-- ===================== CAMPAIGN PANEL ===================== -->
+  <div class="panel active" id="panel-campaign">
+    <div class="card">
+      <div class="grid">
+        <div class="field">
+          <label class="field-label">Launch month (YYYY-MM)</label>
+          <input type="text" id="fYear" value="2026-05" placeholder="2026-05">
+        </div>
+        <div class="field">
+          <label class="field-label">Region</label>
+          <select id="fRegion">
+            <option>Global</option><option>APAC</option><option>EMEA</option><option>LATAM</option><option>US</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Channel</label>
+          <select id="fChannel">
+            <option value="Ad">Ad</option>
+            <option value="CAMP">Campaign (CAMP)</option>
+            <option value="CONF">Conference (CONF)</option>
+            <option value="CS">Content Syndication (CS)</option>
+            <option value="DG">Digital Gift (DG)</option>
+            <option value="Drip">Drip</option>
+            <option value="Email">Email</option>
+            <option value="Event">PitchBook Event (Event)</option>
+            <option value="NUR">Nurture (NUR)</option>
+            <option value="PG">Physical Gift (PG)</option>
+            <option value="WEB">Website (WEB)</option>
+            <option value="WBNR">Webinar (WBNR)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Sub channel <span style="text-transform:none;font-weight:400;">— optional</span></label>
+          <input type="text" id="fSub" placeholder="e.g. LinkedIn, RollWorks">
+        </div>
+        <div class="field span2">
+          <label class="field-label">Tactic name</label>
+          <input type="text" id="fName" placeholder="e.g. NVCA Venture Monitor">
+          <div class="field-hint">Clear, descriptive title of the tactic. This is the only free-text field — everything else comes from the dropdowns above.</div>
+        </div>
+      </div>
+
+      <div class="preview-box" id="previewBox">
+        <div class="preview-label" id="previewLabel">Campaign name</div>
+        <div class="preview-name" id="preview">—</div>
+        <div class="preview-invalid" id="invalidMsg"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" onclick="copyPreview('unified')">Copy name</button>
+        <button class="btn" onclick="addToHistory('unified')">Add to list ↓</button>
+        <span class="msg" id="copyMsg-unified"></span>
+      </div>
+    </div>
+
+    <div class="card ref-card" id="campaignRefCard">
+      <details open>
+        <summary>Reference: Channel abbreviations</summary>
+        <table>
+          <tr><th>Channel</th><th>Abbreviation</th></tr>
+          <tr><td>Ad</td><td class="mono">Ad</td></tr>
+          <tr><td>Campaign</td><td class="mono">CAMP</td></tr>
+          <tr><td>Conference</td><td class="mono">CONF</td></tr>
+          <tr><td>Content Syndication</td><td class="mono">CS</td></tr>
+          <tr><td>Digital Gift</td><td class="mono">DG</td></tr>
+          <tr><td>Drip</td><td class="mono">Drip</td></tr>
+          <tr><td>Email</td><td class="mono">Email</td></tr>
+          <tr><td>PitchBook Event</td><td class="mono">Event</td></tr>
+          <tr><td>Nurture</td><td class="mono">NUR</td></tr>
+          <tr><td>Physical Gift</td><td class="mono">PG</td></tr>
+          <tr><td>Website</td><td class="mono">WEB</td></tr>
+          <tr><td>Webinar</td><td class="mono">WBNR</td></tr>
+        </table>
+      </details>
+      <details>
+        <summary>Reference: Worked examples</summary>
+        <table>
+          <tr><th>Scenario</th><th>Name</th></tr>
+          <tr><td>Spring Wave grandparent campaign</td><td class="mono">2026-05: Global-CAMP-Spring Wave</td></tr>
+          <tr><td>Q1 NVCA Venture Monitor webinar</td><td class="mono">2026-04: Global-WBNR-Q1 2026 NVCA Venture Monitor</td></tr>
+          <tr><td>US Top 100 RollWorks ad</td><td class="mono">2026-05: US-Ad-RollWorks-US Top 100</td></tr>
+        </table>
+      </details>
+      <details>
+        <summary>Reminder: Marketo vs. Inflection emails</summary>
+        <table>
+          <tr><td style="border:none;padding-top:2px;">To distinguish Marketo vs. Inflection emails, use the Salesforce Campaign Type field — not the name. Naming stays the same either way.</td></tr>
+        </table>
+      </details>
+    </div>
+  </div>
+
+  <!-- ===================== UTM BUILDER PANEL ===================== -->
+  <div class="panel" id="panel-utm">
+    <div class="card">
+      <div class="channel-note">
+        <strong>Fall Wave 2026 Standard <span class="draft-badge">Draft</span></strong> — this builder follows the parameter governance Christina's team is finalizing. Pick a channel below and the required source/medium lock in automatically; everything else is built from the approved values for that channel. Rules may still change before final sign-off.
+      </div>
+
+      <div class="field span2 channel-select-wrap">
+        <label class="field-label">Channel</label>
+        <select id="utmChannel"></select>
+        <div class="field-hint" id="channelHint"></div>
+      </div>
+
+      <div class="field span2" style="margin-bottom:14px;">
+        <label class="field-label">Website URL</label>
+        <input type="text" id="utmUrl" placeholder="https://pitchbook.com/news/reports/...">
+      </div>
+
+      <div class="grid" id="sourceMediumFields"></div>
+
+      <div id="campaignFields" style="margin-top:14px;"></div>
+
+      <div id="termFields" style="margin-top:14px;"></div>
+
+      <div id="contentFields" style="margin-top:14px;"></div>
+
+      <div class="preview-box" id="previewBoxUtm">
+        <div class="preview-label">UTM Link</div>
+        <div class="preview-name" id="utmPreview" style="font-size:12.5px;">—</div>
+        <div class="preview-invalid" id="utmInvalidMsg"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" onclick="copyUtmLink()">Copy link</button>
+        <button class="btn" onclick="addUtmToList()">+ Add to list</button>
+        <span class="msg" id="utmCopyMsg"></span>
+      </div>
+    </div>
+
+    <div class="card history-card">
+      <h2>UTM links built this session</h2>
+      <div class="utm-toolbar" id="utmListToolbar" style="display:none;">
+        <button class="btn" onclick="copyAllUtmLinks()">Copy all links</button>
+        <button class="btn" onclick="downloadUtmCsv()">Download CSV</button>
+        <button class="btn" onclick="clearUtmList()">Clear list</button>
+        <span class="msg" id="utmListMsg"></span>
+      </div>
+      <div id="utmListBody"><div class="history-empty">Nothing added yet — build a link above and click "+ Add to list."</div></div>
+    </div>
+
+    <div class="card ref-card">
+      <details open>
+        <summary>Reference: utm_source &amp; utm_medium by channel</summary>
+        <table>
+          <tr><th>Channel</th><th>Source</th><th>Medium</th><th>Notes</th></tr>
+          <tr><td>Email (Marketo)</td><td class="mono">marketo</td><td class="mono">email</td><td>All Marketo-sent emails, incl. webinar promos</td></tr>
+          <tr><td>Inflection</td><td class="mono">inflection</td><td class="mono">email</td><td>Client-facing emails sent from Inflection</td></tr>
+          <tr><td>Newsletter</td><td class="mono">daily_pitch / weekend_pitch / research_pitch / credit_pitch / europe_pitch / capital_pool</td><td class="mono">newsletter</td><td>Each publication gets its own source</td></tr>
+          <tr><td>Paid Search</td><td class="mono">google / bing</td><td class="mono">cpc</td><td>google for Google Ads, bing for Microsoft Ads</td></tr>
+          <tr><td>ABM / Display</td><td class="mono">rollworks</td><td class="mono">display</td><td>All RollWorks display &amp; retargeting</td></tr>
+          <tr><td>LinkedIn</td><td class="mono">linkedin</td><td class="mono">social / paid_social</td><td>Medium depends on organic vs. paid</td></tr>
+          <tr><td>Twitter / X</td><td class="mono">twitter</td><td class="mono">social</td><td>Organic only</td></tr>
+          <tr><td>Referral / Partner</td><td class="mono">[partner_name]</td><td class="mono">referral</td><td>Partner domain slug — new sources need Analytics approval</td></tr>
+        </table>
+      </details>
+      <details>
+        <summary>Reference: utm_campaign roots</summary>
+        <table>
+          <tr><th>Root</th><th>Use when...</th></tr>
+          <tr><td class="mono">acq</td><td>Top-of-funnel net-new customer acquisition</td></tr>
+          <tr><td class="mono">acq_nurture</td><td>Acquisition nurture, mid-funnel, not yet an opportunity</td></tr>
+          <tr><td class="mono">acq_prospect_dev</td><td>Form-fill conversions for New Sales audiences only</td></tr>
+          <tr><td class="mono">acq_growth_prospect_dev</td><td>Form-fill conversions for combined New Sales + Expansion audiences</td></tr>
+          <tr><td class="mono">acq_lead_development</td><td>Driving Lead:Demo conversion rates</td></tr>
+          <tr><td class="mono">acq_lead_conversion</td><td>Driving Qualified Opp → Closed Won for New Sales</td></tr>
+          <tr><td class="mono">adoption</td><td>Product adoption / feature engagement, existing users</td></tr>
+          <tr><td class="mono">renewal</td><td>Renewal motion for existing customers</td></tr>
+          <tr><td class="mono">growth</td><td>Expansion / upsell to existing customers</td></tr>
+        </table>
+      </details>
+      <details>
+        <summary>Reference: utm_content &amp; utm_term patterns</summary>
+        <table>
+          <tr><th>Channel</th><th>utm_content pattern</th><th>utm_term</th></tr>
+          <tr><td>Email / Inflection / ABM / Display</td><td class="mono">q_yyyy_tactic_descriptor_segment</td><td>omit</td></tr>
+          <tr><td>Newsletter</td><td class="mono">asset_slug</td><td>omit</td></tr>
+          <tr><td>Paid Search</td><td class="mono">ad_group_descriptor</td><td class="mono">[keyword] — reserved for paid search only</td></tr>
+          <tr><td>Social (LinkedIn / Twitter)</td><td class="mono">post_type_descriptor_date</td><td>omit</td></tr>
+        </table>
+      </details>
+      <details>
+        <summary>Formatting notes</summary>
+        <table>
+          <tr><td style="border:none;padding-top:2px;">
+            Values are lowercased and underscored automatically — no spaces, no dashes, no camelCase — matching the Fall Wave 2026 standard. The one exception is Paid Search utm_campaign, which must mirror the exact campaign name set up in Google Ads / Microsoft Ads (mixed case and dashes preserved), since changing it breaks pre/post-change reporting.
+          </td></tr>
+        </table>
+      </details>
+    </div>
+  </div>
+
+  <div class="card history-card">
+    <h2>Names built this session</h2>
+    <div id="historyList"><div class="history-empty">Nothing added yet — build a name above and click "Add to list."</div></div>
+  </div>
+
+  <div class="footer-note">Built for Marketing Ops · matches the folder structure &amp; SFDC Campaign Hierarchy convention</div>
+</div>
+
+<script>
+function switchTab(mode){
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const tabMap = {campaign:0, utm:1};
+  document.querySelectorAll('.tab')[tabMap[mode]].classList.add('active');
+  document.getElementById('panel-' + mode).classList.add('active');
+}
+
+// ---- Campaign fields ----
+function buildCampaignName(){
+  const year = document.getElementById('fYear').value.trim();
+  const region = document.getElementById('fRegion').value;
+  const channel = document.getElementById('fChannel').value;
+  const sub = document.getElementById('fSub').value.trim();
+  const name = document.getElementById('fName').value.trim();
+
+  const parts = [region, channel];
+  if(sub) parts.push(sub);
+  if(name) parts.push(name);
+
+  const label = parts.join('-');
+  const full = year ? `${year}: ${label}` : label;
+
+  let invalid = '';
+  if(!year || !/^\d{4}-\d{2}$/.test(year)) invalid = 'Launch date should be in YYYY-MM format (e.g. 2026-05).';
+  else if(!name) invalid = 'Add a tactic name to complete the campaign name.';
+
+  return { full, invalid };
+}
+
+// ---- Build/preview ----
+function buildUnifiedName(){
+  const result = buildCampaignName();
+  document.getElementById('preview').textContent = result.full;
+  document.getElementById('invalidMsg').textContent = result.invalid;
+  return result.full;
+}
+
+['fYear','fRegion','fChannel','fSub','fName'].forEach(id => {
+  document.getElementById(id).addEventListener('input', buildUnifiedName);
+  document.getElementById(id).addEventListener('change', buildUnifiedName);
+});
+
+// ---- Shared: copy / history ----
+function copyPreview(mode){
+  const text = buildUnifiedName();
+  navigator.clipboard.writeText(text).then(() => {
+    const msg = document.getElementById('copyMsg-' + mode);
+    msg.textContent = 'Copied ✓';
+    setTimeout(() => msg.textContent = '', 1800);
+  });
+}
+
+let history = [];
+function addToHistory(mode){
+  const name = buildUnifiedName();
+  if(!name || name.includes('…')) return;
+  if(document.getElementById('invalidMsg').textContent) return;
+  history.unshift({name, label: 'Campaign', isOp: false});
+  renderHistory();
+}
+function removeHistory(idx){
+  history.splice(idx, 1);
+  renderHistory();
+}
+function copyHistoryItem(idx){
+  navigator.clipboard.writeText(history[idx].name);
+}
+function renderHistory(){
+  const el = document.getElementById('historyList');
+  if(history.length === 0){
+    el.innerHTML = '<div class="history-empty">Nothing added yet — build a name above and click "Add to list."</div>';
+    return;
+  }
+  el.innerHTML = history.map((h, i) => `
+    <div class="history-item">
+      <div>
+        <span class="history-badge${h.isOp ? ' op' : ''}">${h.label}</span>
+        <span class="history-name">${h.name.replace(/</g,'&lt;')}</span>
+      </div>
+      <div class="history-actions">
+        <button class="icon-btn" title="Copy" onclick="copyHistoryItem(${i})">⧉</button>
+        <button class="icon-btn" title="Remove" onclick="removeHistory(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---- UTM Builder (governed, channel-driven — Fall Wave 2026 standard, draft) ----
+let utmList = [];
+
+function slugify(s){
+  if(!s) return '';
+  return s.toLowerCase()
+    .trim()
+    .replace(/\s+/g,'_')
+    .replace(/[^a-z0-9_\-.]/g,'');
+}
+// Paid Search utm_campaign must mirror the ad platform's exact campaign name (case/dashes preserved)
+function preserveCase(s){
+  return (s || '').trim();
+}
+// Paid Search keywords: lowercase but spaces are kept, not underscored
+function keywordClean(s){
+  return (s || '').trim().toLowerCase();
+}
+
+function esc(s){
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const CAMPAIGN_ROOTS = [
+  {value:'acq', label:'Acquisition — acq'},
+  {value:'acq_nurture', label:'Acquisition nurture — acq_nurture'},
+  {value:'acq_prospect_dev', label:'Prospect dev (New Sales only) — acq_prospect_dev'},
+  {value:'acq_growth_prospect_dev', label:'Prospect dev (New Sales + Expansion) — acq_growth_prospect_dev'},
+  {value:'acq_lead_development', label:'Lead development — acq_lead_development'},
+  {value:'acq_lead_conversion', label:'Lead conversion — acq_lead_conversion'},
+  {value:'adoption', label:'Product adoption — adoption'},
+  {value:'renewal', label:'Renewal — renewal'},
+  {value:'growth', label:'Growth / expansion — growth'}
+];
+
+const CHANNELS = {
+  marketo_email: {
+    label:'Email (Marketo)',
+    note:'Use for all Marketo-sent emails, including webinar promos.',
+    source:{type:'fixed', value:'marketo'},
+    medium:{type:'fixed', value:'email'},
+    campaignType:'standard',
+    termAllowed:false,
+    content:{type:'standard'}
+  },
+  inflection: {
+    label:'Inflection',
+    note:'Emails sent from Inflection — primarily client-facing.',
+    source:{type:'fixed', value:'inflection'},
+    medium:{type:'fixed', value:'email'},
+    campaignType:'standard',
+    termAllowed:false,
+    content:{type:'standard'}
+  },
+  newsletter: {
+    label:'Newsletter',
+    note:'Each newsletter publication gets its own source. Campaign follows editorial topic taxonomy, kept separate from demand-gen campaigns.',
+    source:{type:'select', label:'Newsletter publication', options:['daily_pitch','weekend_pitch','research_pitch','credit_pitch','europe_pitch','capital_pool']},
+    medium:{type:'fixed', value:'newsletter'},
+    campaignType:'newsletter',
+    termAllowed:false,
+    content:{type:'slug', label:'Asset slug', placeholder:'q3_2026_vc_valuations_report', hint:'Match the report/article slug — underscores, not dashes. Unique per linked asset.'}
+  },
+  paid_search: {
+    label:'Paid Search',
+    note:'Campaign name must mirror the exact campaign as set up in the ad platform — do not slugify it, changing it breaks pre/post-change reporting.',
+    source:{type:'select', label:'Ad platform', options:['google','bing']},
+    medium:{type:'fixed', value:'cpc'},
+    campaignType:'paidsearch',
+    termAllowed:true,
+    content:{type:'slug', label:'Ad group / variant descriptor', placeholder:'free_trial_branded_v2'}
+  },
+  abm_display: {
+    label:'ABM / Display',
+    note:'All RollWorks display and retargeting.',
+    source:{type:'fixed', value:'rollworks'},
+    medium:{type:'fixed', value:'display'},
+    campaignType:'standard',
+    termAllowed:false,
+    content:{type:'standard'}
+  },
+  linkedin: {
+    label:'LinkedIn',
+    note:'Used for both organic posts and LinkedIn Ads — medium depends on which.',
+    source:{type:'fixed', value:'linkedin'},
+    medium:{type:'toggle', options:[{value:'social',label:'Organic post'},{value:'paid_social',label:'Paid ad'}]},
+    campaignType:'standard',
+    termAllowed:false,
+    content:{type:'social'}
+  },
+  twitter: {
+    label:'Twitter / X',
+    note:'Organic only.',
+    source:{type:'fixed', value:'twitter'},
+    medium:{type:'fixed', value:'social'},
+    campaignType:'standard',
+    termAllowed:false,
+    content:{type:'social'}
+  },
+  referral: {
+    label:'Referral / Partner',
+    note:'New sources need Analytics approval before use.',
+    source:{type:'text', label:'Partner slug', placeholder:'stepstone', hint:'Use the partner domain slug (e.g. stepstone, g2).'},
+    medium:{type:'fixed', value:'referral'},
+    campaignType:'standard',
+    termAllowed:false,
+    content:{type:'free', label:'Content descriptor', placeholder:'optional — no fixed pattern published yet'}
+  }
+};
+
+let currentMedium = {}; // per-channel selected toggle medium, keyed by channel key
+
+function populateChannelSelect(){
+  const sel = document.getElementById('utmChannel');
+  sel.innerHTML = Object.entries(CHANNELS).map(([key, c]) => `<option value="${key}">${c.label}</option>`).join('');
+  sel.addEventListener('change', () => { renderChannelFields(); buildUtmLink(); });
+}
+
+function renderChannelFields(){
+  const key = document.getElementById('utmChannel').value;
+  const cfg = CHANNELS[key];
+  document.getElementById('channelHint').textContent = cfg.note || '';
+
+  // --- source / medium ---
+  let sourceHtml = '';
+  if(cfg.source.type === 'fixed'){
+    sourceHtml = `<div class="field"><label class="field-label">UTM Source</label><div class="fixed-field">${cfg.source.value}</div><div class="field-hint">Fixed for this channel.</div></div>`;
+  } else if(cfg.source.type === 'select'){
+    const opts = cfg.source.options.map(o => `<option value="${o}">${o}</option>`).join('');
+    sourceHtml = `<div class="field"><label class="field-label">${cfg.source.label || 'UTM Source'}</label><select id="fSource">${opts}</select></div>`;
+  } else if(cfg.source.type === 'text'){
+    sourceHtml = `<div class="field"><label class="field-label">${cfg.source.label}</label><input type="text" id="fSource" placeholder="${cfg.source.placeholder||''}"><div class="field-hint">${cfg.source.hint||''}</div></div>`;
+  }
+
+  let mediumHtml = '';
+  if(cfg.medium.type === 'fixed'){
+    mediumHtml = `<div class="field"><label class="field-label">UTM Medium</label><div class="fixed-field">${cfg.medium.value}</div><div class="field-hint">Fixed for this channel.</div></div>`;
+  } else if(cfg.medium.type === 'toggle'){
+    if(!currentMedium[key]) currentMedium[key] = cfg.medium.options[0].value;
+    const btns = cfg.medium.options.map(o => `<button type="button" class="seg-btn${currentMedium[key]===o.value?' active':''}" data-medium="${o.value}" onclick="setToggleMedium('${key}','${o.value}')">${o.label}</button>`).join('');
+    mediumHtml = `<div class="field"><label class="field-label">UTM Medium</label><div class="seg-toggle">${btns}</div></div>`;
+  }
+  document.getElementById('sourceMediumFields').innerHTML = sourceHtml + mediumHtml;
+
+  // --- campaign ---
+  let campaignHtml = '';
+  if(cfg.campaignType === 'standard'){
+    const opts = CAMPAIGN_ROOTS.map(r => `<option value="${r.value}">${r.label}</option>`).join('');
+    campaignHtml = `
+      <div class="field-label">UTM Campaign</div>
+      <div class="grid">
+        <div class="field"><label class="field-hint">Campaign root</label><select id="campRoot">${opts}</select></div>
+        <div class="field"><label class="field-hint">Wave</label><select id="campWave"><option value="fw26">Fall Wave 2026 (fw26)</option><option value="sw26">Spring Wave 2026 (sw26)</option></select></div>
+        <div class="field span2"><label class="field-hint">Segment <span style="text-transform:none;">— optional, replaces wave if filled (e.g. renewal_uk_wealth)</span></label><input type="text" id="campSegment" placeholder="e.g. uk_wealth"></div>
+      </div>`;
+  } else if(cfg.campaignType === 'newsletter'){
+    campaignHtml = `
+      <div class="field-label">UTM Campaign</div>
+      <div class="suffix-row">
+        <div class="field"><input type="text" id="nlTopic" placeholder="e.g. vc, pe, ma"></div>
+        <div class="field-suffix">_market_update</div>
+      </div>
+      <div class="field-hint">Follows the newsletter editorial topic taxonomy — not shared with demand-gen campaigns.</div>`;
+  } else if(cfg.campaignType === 'paidsearch'){
+    campaignHtml = `
+      <div class="field-label">UTM Campaign</div>
+      <div class="grid">
+        <div class="field span2"><input type="text" id="psCampaignName" placeholder="Exact campaign name from Google/Microsoft Ads, e.g. Brand or ROAST-Search-MA-EuropeAll"></div>
+        <div class="field"><label class="field-hint">Region suffix — optional</label><input type="text" id="psRegion" placeholder="e.g. US, EuropeAll"></div>
+        <div class="field">
+          <label class="field-hint">&nbsp;</label>
+          <div class="checkbox-row"><input type="checkbox" id="psRoast"><label for="psRoast">Prefix with ROAST-</label></div>
+        </div>
+      </div>
+      <div class="field-hint">Not slugified — must exactly match the platform's campaign name (case and dashes preserved).</div>`;
+  }
+  document.getElementById('campaignFields').innerHTML = campaignHtml;
+
+  // --- term ---
+  let termHtml = '';
+  if(cfg.termAllowed){
+    termHtml = `<div class="field"><label class="field-label">UTM Term</label><input type="text" id="utmTermKeyword" placeholder="e.g. private equity data"><div class="field-hint">Paid search keyword — reserved for this channel only.</div></div>`;
+  } else {
+    termHtml = `<div class="field-hint">utm_term is omitted for this channel per governance rules.</div>`;
+  }
+  document.getElementById('termFields').innerHTML = termHtml;
+
+  // --- content ---
+  let contentHtml = '';
+  const c = cfg.content;
+  if(c.type === 'standard'){
+    contentHtml = `
+      <div class="field-label">UTM Content</div>
+      <div class="grid">
+        <div class="field"><label class="field-hint">Quarter</label><select id="cQuarter"><option value="q1">Q1</option><option value="q2">Q2</option><option value="q3" selected>Q3</option><option value="q4">Q4</option></select></div>
+        <div class="field"><label class="field-hint">Year</label><input type="text" id="cYear" value="2026"></div>
+        <div class="field"><label class="field-hint">Tactic</label><input type="text" id="cTactic" placeholder="e.g. fw_allocator"></div>
+        <div class="field"><label class="field-hint">Descriptor</label><input type="text" id="cDescriptor" placeholder="e.g. intro"></div>
+        <div class="field span2"><label class="field-hint">Segment / version — optional</label><input type="text" id="cSegment" placeholder="e.g. v1"></div>
+      </div>
+      <div class="field-hint">Pattern: q_yyyy_tactic_descriptor_segment. Unique per send.</div>`;
+  } else if(c.type === 'slug'){
+    contentHtml = `
+      <div class="field"><label class="field-label">UTM Content</label><input type="text" id="cSlug" placeholder="${c.placeholder||''}"><div class="field-hint">${c.hint||''}</div></div>`;
+  } else if(c.type === 'social'){
+    contentHtml = `
+      <div class="field-label">UTM Content</div>
+      <div class="grid">
+        <div class="field"><label class="field-hint">Post type</label><select id="cPostType"><option value="organic">organic</option><option value="paid">paid</option></select></div>
+        <div class="field"><label class="field-hint">Date (yyyymmdd)</label><input type="text" id="cDate" placeholder="20260901"></div>
+        <div class="field span2"><label class="field-hint">Descriptor</label><input type="text" id="cDescriptorSocial" placeholder="e.g. vc_report"></div>
+      </div>
+      <div class="field-hint">Pattern: post_type_descriptor_date. Encode wave via utm_campaign, not here.</div>`;
+  } else if(c.type === 'free'){
+    contentHtml = `<div class="field"><label class="field-label">UTM Content <span style="text-transform:none;font-weight:400;">— optional</span></label><input type="text" id="cFree" placeholder="${c.placeholder||''}"></div>`;
+  }
+  document.getElementById('contentFields').innerHTML = contentHtml;
+
+  // attach listeners to everything just rendered
+  ['sourceMediumFields','campaignFields','termFields','contentFields'].forEach(id => {
+    document.getElementById(id).querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', buildUtmLink);
+      el.addEventListener('change', buildUtmLink);
+    });
+  });
+}
+
+function setToggleMedium(channelKey, value){
+  currentMedium[channelKey] = value;
+  renderChannelFields();
+  buildUtmLink();
+}
+
+function val(id){
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+function buildUtmLink(){
+  const url = val('utmUrl');
+  const key = document.getElementById('utmChannel').value;
+  const cfg = CHANNELS[key];
+  const invalidEl = document.getElementById('utmInvalidMsg');
+  let invalid = '';
+
+  // source
+  let source = '';
+  if(cfg.source.type === 'fixed') source = cfg.source.value;
+  else if(cfg.source.type === 'select') source = val('fSource');
+  else if(cfg.source.type === 'text') source = slugify(val('fSource'));
+
+  // medium
+  let medium = '';
+  if(cfg.medium.type === 'fixed') medium = cfg.medium.value;
+  else if(cfg.medium.type === 'toggle') medium = currentMedium[key] || cfg.medium.options[0].value;
+
+  // campaign
+  let campaign = '';
+  if(cfg.campaignType === 'standard'){
+    const root = val('campRoot');
+    const wave = val('campWave');
+    const segment = slugify(val('campSegment'));
+    campaign = segment ? `${root}_${segment}` : `${root}_${wave}`;
+  } else if(cfg.campaignType === 'newsletter'){
+    const topic = slugify(val('nlTopic'));
+    campaign = topic ? `${topic}_market_update` : '';
+  } else if(cfg.campaignType === 'paidsearch'){
+    const name = preserveCase(val('psCampaignName'));
+    const region = preserveCase(val('psRegion'));
+    const roast = document.getElementById('psRoast') && document.getElementById('psRoast').checked;
+    campaign = name ? `${roast ? 'ROAST-' : ''}${name}${region ? '-' + region : ''}` : '';
+  }
+
+  // term
+  let term = '';
+  if(cfg.termAllowed) term = keywordClean(val('utmTermKeyword'));
+
+  // content
+  let content = '';
+  if(cfg.content.type === 'standard'){
+    const quarter = val('cQuarter');
+    const year = val('cYear');
+    const tactic = slugify(val('cTactic'));
+    const descriptor = slugify(val('cDescriptor'));
+    const segment = slugify(val('cSegment'));
+    if(tactic && descriptor && year){
+      content = [`${quarter}_${year}`, tactic, descriptor].join('_');
+      if(segment) content += `_${segment}`;
+    }
+  } else if(cfg.content.type === 'slug'){
+    content = slugify(val('cSlug'));
+  } else if(cfg.content.type === 'social'){
+    const postType = val('cPostType');
+    const date = val('cDate');
+    const descriptor = slugify(val('cDescriptorSocial'));
+    if(descriptor) content = [postType, descriptor, date].filter(Boolean).join('_');
+  } else if(cfg.content.type === 'free'){
+    content = slugify(val('cFree'));
+  }
+
+  if(!url) invalid = 'Add a website URL.';
+  else if(!/^https?:\/\//i.test(url)) invalid = 'URL should start with http:// or https://';
+  else if(!source) invalid = 'Fill in the required UTM Source field for this channel.';
+  else if(!campaign) invalid = 'Fill in the required UTM Campaign fields for this channel.';
+
+  invalidEl.textContent = invalid;
+
+  const fields = {url, channel: cfg.label, source, medium, campaign, term, content};
+
+  if(invalid){
+    document.getElementById('utmPreview').textContent = '—';
+    return { link:'', invalid, fields };
+  }
+
+  const params = [
+    ['utm_source', source],
+    ['utm_medium', medium],
+    ['utm_campaign', campaign],
+  ];
+  if(term) params.push(['utm_term', term]);
+  if(content) params.push(['utm_content', content]);
+
+  const sep = url.includes('?') ? '&' : '?';
+  const query = params.map(p => `${p[0]}=${encodeURIComponent(p[1])}`).join('&');
+  const link = `${url}${sep}${query}`;
+  document.getElementById('utmPreview').textContent = link;
+  return { link, invalid:'', fields };
+}
+
+function copyUtmLink(){
+  const { link, invalid } = buildUtmLink();
+  if(invalid || !link) return;
+  navigator.clipboard.writeText(link).then(() => {
+    const msg = document.getElementById('utmCopyMsg');
+    msg.textContent = 'Copied ✓';
+    setTimeout(() => msg.textContent = '', 1800);
+  });
+}
+
+function addUtmToList(){
+  const { link, invalid, fields } = buildUtmLink();
+  if(invalid || !link) return;
+  utmList.unshift(Object.assign({ link }, fields));
+  renderUtmList();
+}
+
+function removeUtmListItem(idx){
+  utmList.splice(idx, 1);
+  renderUtmList();
+}
+
+function copyUtmListItem(idx){
+  navigator.clipboard.writeText(utmList[idx].link);
+}
+
+function renderUtmList(){
+  const el = document.getElementById('utmListBody');
+  const toolbar = document.getElementById('utmListToolbar');
+  toolbar.style.display = utmList.length ? 'flex' : 'none';
+  if(utmList.length === 0){
+    el.innerHTML = '<div class="history-empty">Nothing added yet — build a link above and click "+ Add to list."</div>';
+    return;
+  }
+  el.innerHTML = utmList.map((item, i) => `
+    <div class="history-item">
+      <div>
+        <span class="history-badge">${esc(item.channel)}</span>
+        <span class="history-name">${esc(item.link)}</span>
+      </div>
+      <div class="history-actions">
+        <button class="icon-btn" title="Copy" onclick="copyUtmListItem(${i})">⧉</button>
+        <button class="icon-btn" title="Remove" onclick="removeUtmListItem(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyAllUtmLinks(){
+  navigator.clipboard.writeText(utmList.map(i => i.link).join('\n')).then(() => {
+    const msg = document.getElementById('utmListMsg');
+    msg.textContent = 'Copied ✓';
+    setTimeout(() => msg.textContent = '', 1800);
+  });
+}
+
+function clearUtmList(){
+  if(confirm('Clear all saved UTM links?')){
+    utmList = [];
+    renderUtmList();
+  }
+}
+
+function downloadUtmCsv(){
+  const header = ['Website Link','Channel','UTM Source','UTM Medium','UTM Campaign','UTM Term','UTM Content','UTM Link (auto-generated)'];
+  const csvEscape = v => `"${(v || '').replace(/"/g,'""')}"`;
+  const rows = utmList.map(i => [i.url, i.channel, i.source, i.medium, i.campaign, i.term, i.content, i.link].map(csvEscape).join(','));
+  const csv = [header.map(csvEscape).join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'utm-links.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('utmUrl').addEventListener('input', buildUtmLink);
+document.getElementById('utmUrl').addEventListener('change', buildUtmLink);
+populateChannelSelect();
+renderChannelFields();
+buildUtmLink();
+buildUnifiedName();
+</script>
